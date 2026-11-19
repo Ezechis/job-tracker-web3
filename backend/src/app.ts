@@ -1,0 +1,39 @@
+import express, { type ErrorRequestHandler, type Express } from 'express'
+import cors from 'cors'
+import cookieParser from 'cookie-parser'
+import type { Config } from './config'
+import type { Db } from './db'
+import { NonceStore } from './nonces'
+import { authRouter, requireAuth } from './auth'
+
+export interface AppDeps {
+  db: Db
+  config: Config
+  now?: () => number
+}
+
+const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 500 ? err.status : 500
+  if (status === 500) console.error(err)
+  res.status(status).json({ error: status === 500 ? 'Internal server error' : 'Bad request' })
+}
+
+export function createApp({ db, config, now = Date.now }: AppDeps): Express {
+  const app = express()
+  app.disable('x-powered-by')
+  app.use(cors({ origin: config.corsOrigin, credentials: true }))
+  app.use(express.json({ limit: '100kb' }))
+  app.use(cookieParser())
+
+  const nonces = new NonceStore(config.nonceTtlMs, now)
+  app.use(authRouter({ db, config, nonces, now }))
+
+  app.use('/api', requireAuth(db, config))
+  // Task 4 mounts /api/applications; Task 5 mounts the reminders router.
+
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'Not found' })
+  })
+  app.use(errorHandler)
+  return app
+}
