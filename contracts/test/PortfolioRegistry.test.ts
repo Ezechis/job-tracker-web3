@@ -45,4 +45,27 @@ describe("PortfolioRegistry", () => {
     expect(exists).to.equal(false);
     expect(timestamp).to.equal(0n);
   });
+
+  it("emits ProofStored with the sender, hash, cid and timestamp", async () => {
+    const { registry, owner } = await deploy();
+    await expect(registry.storeProof(HASH_A, CID_A))
+      .to.emit(registry, "ProofStored")
+      .withArgs(owner.address, HASH_A, CID_A, (ts: bigint) => ts > 0n);
+  });
+
+  it("isolates proofs between users", async () => {
+    const { registry, owner, other } = await deploy();
+    await registry.storeProof(HASH_A, CID_A);
+    expect(await registry.proofCount(owner.address)).to.equal(1n);
+    expect(await registry.proofCount(other.address)).to.equal(0n);
+    const [existsForOther] = await registry.verify(other.address, HASH_A);
+    expect(existsForOther).to.equal(false);
+  });
+
+  it("allows the same hash to be stored twice (two timestamped proofs)", async () => {
+    const { registry, owner } = await deploy();
+    await registry.storeProof(HASH_A, CID_A);
+    await registry.storeProof(HASH_A, CID_A);
+    expect(await registry.proofCount(owner.address)).to.equal(2n);
+  });
 });
