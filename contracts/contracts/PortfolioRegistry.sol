@@ -20,4 +20,20 @@ contract PortfolioRegistry {
     function getProofs(address user) external view returns (Proof[] memory) {
         return proofs[user];
     }
+
+    function proofCount(address user) external view returns (uint256) {
+        return proofs[user].length;
+    }
+
+    function verify(address user, bytes32 hash)
+        external view returns (bool exists, uint256 timestamp)
+    {
+        Proof[] storage list = proofs[user];
+        for (uint256 i = 0; i < list.length; i++) {
+            if (list[i].hash == hash) {
+                return (true, list[i].timestamp);
+            }
+        }
+        return (false, 0);
+    }
 }

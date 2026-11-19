@@ -22,4 +22,27 @@ describe("PortfolioRegistry", () => {
     expect(proofs[0].cid).to.equal(CID_A);
     expect(proofs[0].timestamp).to.be.greaterThan(0n);
   });
+
+  it("reports proofCount per user", async () => {
+    const { registry, owner } = await deploy();
+    expect(await registry.proofCount(owner.address)).to.equal(0n);
+    await registry.storeProof(HASH_A, CID_A);
+    expect(await registry.proofCount(owner.address)).to.equal(1n);
+  });
+
+  it("verify returns true + timestamp for a stored hash", async () => {
+    const { registry, owner } = await deploy();
+    await registry.storeProof(HASH_A, CID_A);
+    const [exists, timestamp] = await registry.verify(owner.address, HASH_A);
+    expect(exists).to.equal(true);
+    expect(timestamp).to.be.greaterThan(0n);
+  });
+
+  it("verify returns false + 0 for an unknown hash", async () => {
+    const { registry, owner } = await deploy();
+    const unknown = ethers.keccak256(ethers.toUtf8Bytes("never-stored"));
+    const [exists, timestamp] = await registry.verify(owner.address, unknown);
+    expect(exists).to.equal(false);
+    expect(timestamp).to.equal(0n);
+  });
 });
