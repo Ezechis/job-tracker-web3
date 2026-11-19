@@ -8,3 +8,4 @@ artifacts/
 coverage/
 *.log
 typechain-types/
+shared/deployment.*.json
