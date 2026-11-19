@@ -5,6 +5,7 @@ import type { Config } from './config'
 import type { Db } from './db'
 import { NonceStore } from './nonces'
 import { authRouter, requireAuth } from './auth'
+import { applicationsRouter } from './applications'
 
 export interface AppDeps {
   db: Db
@@ -29,7 +30,8 @@ export function createApp({ db, config, now = Date.now }: AppDeps): Express {
   app.use(authRouter({ db, config, nonces, now }))
 
   app.use('/api', requireAuth(db, config))
-  // Task 4 mounts /api/applications; Task 5 mounts the reminders router.
+  app.use('/api/applications', applicationsRouter({ db, now }))
+  // Task 5 mounts the reminders router here.
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' })
