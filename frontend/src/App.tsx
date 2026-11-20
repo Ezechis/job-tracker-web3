@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { ConnectGate } from './components/ConnectGate'
-import { NetworkBanner } from './components/NetworkBanner'
+import { NetworkBanner, useIsOnSepolia } from './components/NetworkBanner'
 import { useAuth } from './hooks/AuthContext'
 import { Dashboard } from './components/Dashboard'
 import { ApplicationForm } from './components/ApplicationForm'
+import { ProofPanel } from './components/ProofPanel'
+import { VerifyPanel } from './components/VerifyPanel'
+import { useProofServices } from './hooks/useProofServices'
 import { api } from './lib/api'
-import type { ApplicationInput } from './lib/types'
+import type { Application, ApplicationInput } from './lib/types'
 
 export type View = { name: 'dashboard' } | { name: 'form'; id?: number } | { name: 'proof'; id: number } | { name: 'verify' }
 
@@ -42,6 +45,42 @@ function FormView({ id, onDone }: { id?: number; onDone: () => void }) {
   )
 }
 
+function ProofView({ id, onBack }: { id: number; onBack: () => void }) {
+  const qc = useQueryClient()
+  const services = useProofServices()
+  const onSepolia = useIsOnSepolia()
+  const apps = useQuery({ queryKey: ['applications'], queryFn: api.listApplications })
+
+  if (apps.isPending) return <p>Loading…</p>
+  if (apps.isError) return <p className="alert alert-error">Could not load the application.</p>
+  const application = apps.data.find((a) => a.id === id)
+  if (!application) return <p className="alert alert-error">Application not found.</p>
+
+  function handleAnchored(updated: Application) {
+    qc.setQueryData<Application[]>(['applications'], (prev) =>
+      prev?.map((a) => (a.id === updated.id ? updated : a)),
+    )
+    void qc.invalidateQueries({ queryKey: ['applications'] })
+  }
+
+  return (
+    <ProofPanel
+      application={application}
+      services={services}
+      canTransact={onSepolia}
+      onAnchored={handleAnchored}
+      onBack={onBack}
+    />
+  )
+}
+
+function VerifyView() {
+  const { sessionAddress } = useAuth()
+  const services = useProofServices()
+  const apps = useQuery({ queryKey: ['applications'], queryFn: api.listApplications })
+  return <VerifyPanel services={services} defaultAddress={sessionAddress ?? ''} applications={apps.data ?? []} />
+}
+
 function ViewBody({ view, setView }: { view: View; setView: (v: View) => void }) {
   switch (view.name) {
     case 'dashboard':
@@ -55,9 +94,9 @@ function ViewBody({ view, setView }: { view: View; setView: (v: View) => void })
     case 'form':
       return <FormView key={view.id ?? 'new'} id={view.id} onDone={() => setView({ name: 'dashboard' })} />
     case 'proof':
-      return <p>Proof panel for application #{view.id} coming soon.</p>
+      return <ProofView key={view.id} id={view.id} onBack={() => setView({ name: 'dashboard' })} />
     case 'verify':
-      return <p>Verify panel coming soon.</p>
+      return <VerifyView />
   }
 }
 
