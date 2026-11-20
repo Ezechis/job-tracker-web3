@@ -10,9 +10,20 @@ interface Props {
   onCancel: () => void
 }
 
+// Same limits as the backend's zod schema (backend/src/validation.ts).
+const MAX_TEXT = 200
+const MAX_NOTES = 5000
+
 interface Errors {
   company?: string
   role?: string
+  notes?: string
+}
+
+function requiredText(value: string, label: string): string | undefined {
+  if (!value) return `${label} is required`
+  if (value.length > MAX_TEXT) return `${label} must be ${MAX_TEXT} characters or fewer`
+  return undefined
 }
 
 export function ApplicationForm({ initial, submitting = false, error = null, onSubmit, onCancel }: Props) {
@@ -26,18 +37,21 @@ export function ApplicationForm({ initial, submitting = false, error = null, onS
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    const next: Errors = {}
-    if (!company.trim()) next.company = 'Company is required'
-    if (!role.trim()) next.role = 'Role is required'
+    const trimmedNotes = notes.trim()
+    const next: Errors = {
+      company: requiredText(company.trim(), 'Company'),
+      role: requiredText(role.trim(), 'Role'),
+      notes: trimmedNotes.length > MAX_NOTES ? `Notes must be ${MAX_NOTES} characters or fewer` : undefined,
+    }
     setErrors(next)
-    if (next.company || next.role) return
+    if (next.company || next.role || next.notes) return
     onSubmit({
       company: company.trim(),
       role: role.trim(),
       status,
       applied_date: dateInputToMs(appliedDate),
       follow_up_date: dateInputToMs(followUpDate),
-      notes: notes.trim() || null,
+      notes: trimmedNotes || null,
     })
   }
 
@@ -84,6 +98,7 @@ export function ApplicationForm({ initial, submitting = false, error = null, onS
       <div className="field">
         <label htmlFor="app-notes">Notes</label>
         <textarea id="app-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        {errors.notes && <span className="field-error">{errors.notes}</span>}
       </div>
       <div className="form-actions">
         <button type="submit" className="btn btn-primary" disabled={submitting}>

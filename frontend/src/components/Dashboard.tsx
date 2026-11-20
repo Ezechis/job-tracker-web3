@@ -88,6 +88,7 @@ export function Dashboard({ onAdd, onEdit, onProof }: Props) {
                   key={app.id}
                   app={app}
                   confirming={confirmingId === app.id}
+                  deleting={deleteMutation.isPending}
                   onStatus={(status) => statusMutation.mutate({ id: app.id, status })}
                   onEdit={() => onEdit(app.id)}
                   onProof={() => onProof(app.id)}
@@ -107,6 +108,7 @@ export function Dashboard({ onAdd, onEdit, onProof }: Props) {
 interface RowProps {
   app: Application
   confirming: boolean
+  deleting: boolean
   onStatus: (s: Status) => void
   onEdit: () => void
   onProof: () => void
@@ -115,7 +117,7 @@ interface RowProps {
   onConfirmDelete: () => void
 }
 
-function Row({ app, confirming, onStatus, onEdit, onProof, onAskDelete, onCancelDelete, onConfirmDelete }: RowProps) {
+function Row({ app, confirming, deleting, onStatus, onEdit, onProof, onAskDelete, onCancelDelete, onConfirmDelete }: RowProps) {
   const flag = reminderFlag(app, Date.now())
   return (
     <tr>
@@ -163,7 +165,7 @@ function Row({ app, confirming, onStatus, onEdit, onProof, onAskDelete, onCancel
           </button>
           {confirming ? (
             <>
-              <button className="btn btn-danger" onClick={onConfirmDelete}>
+              <button className="btn btn-danger" disabled={deleting} onClick={onConfirmDelete}>
                 Confirm delete
               </button>
               <button className="btn" onClick={onCancelDelete}>

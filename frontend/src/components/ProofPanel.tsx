@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { anchorPortfolio, type AnchorResult, type AnchorStep, type ProofServices } from '../lib/proof'
 import type { Application } from '../lib/types'
 
@@ -51,6 +51,7 @@ export function ProofPanel({ application, services, canTransact, onAnchored, onB
   const [step, setStep] = useState<AnchorStep | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<AnchorResult | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
 
   const running = step !== null && step !== 'done'
   const { portfolio_hash: existingHash, portfolio_cid: existingCid, tx_hash: existingTx } = application
@@ -62,6 +63,9 @@ export function ProofPanel({ application, services, canTransact, onAnchored, onB
     try {
       const r = await anchorPortfolio(services, application.id, file, setStep)
       setResult(r)
+      // Clear the chosen file so one more click cannot anchor (and pay for) it again.
+      setFile(null)
+      if (fileInput.current) fileInput.current.value = ''
       onAnchored(r.application)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -81,7 +85,8 @@ export function ProofPanel({ application, services, canTransact, onAnchored, onB
         </button>
       </div>
 
-      {existingHash && existingTx && (
+      {/* After a fresh anchor the "Proof anchored" card shows the same details; don't repeat them. */}
+      {!result && existingHash && existingTx && (
         <div>
           <h3>Current proof</h3>
           <ProofDetails hash={existingHash} cid={existingCid} txHash={existingTx} />
@@ -94,6 +99,7 @@ export function ProofPanel({ application, services, canTransact, onAnchored, onB
         <input
           type="file"
           aria-label="Portfolio file"
+          ref={fileInput}
           disabled={running}
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />

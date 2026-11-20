@@ -11,7 +11,10 @@ import { VerifyPanel } from './components/VerifyPanel'
 import { NotificationsBell, NotificationsPanel, useReminders } from './components/NotificationsPanel'
 import { useProofServices } from './hooks/useProofServices'
 import { api } from './lib/api'
-import type { Application, ApplicationInput } from './lib/types'
+import { changedFields } from './lib/applicationPatch'
+import type { Application, ApplicationInput, ApplicationPatch } from './lib/types'
+
+type SaveRequest = { kind: 'create'; input: ApplicationInput } | { kind: 'update'; id: number; patch: ApplicationPatch }
 
 export type View = { name: 'dashboard' } | { name: 'form'; id?: number } | { name: 'proof'; id: number } | { name: 'verify' }
 
@@ -19,8 +22,8 @@ function FormView({ id, onDone }: { id?: number; onDone: () => void }) {
   const qc = useQueryClient()
   const apps = useQuery({ queryKey: ['applications'], queryFn: api.listApplications, enabled: id !== undefined })
   const mutation = useMutation({
-    mutationFn: (values: ApplicationInput) =>
-      id === undefined ? api.createApplication(values) : api.updateApplication(id, values),
+    mutationFn: (req: SaveRequest) =>
+      req.kind === 'create' ? api.createApplication(req.input) : api.updateApplication(req.id, req.patch),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['applications'] })
       void qc.invalidateQueries({ queryKey: ['reminders'] })
@@ -35,12 +38,26 @@ function FormView({ id, onDone }: { id?: number; onDone: () => void }) {
   const initial = id === undefined ? undefined : apps.data?.find((a) => a.id === id)
   if (id !== undefined && !initial) return <p className="alert alert-error">Application not found.</p>
 
+  function handleSubmit(values: ApplicationInput) {
+    if (!initial) {
+      mutation.mutate({ kind: 'create', input: values })
+      return
+    }
+    // PATCH only what changed (see changedFields); nothing changed means no request.
+    const patch = changedFields(initial, values)
+    if (Object.keys(patch).length === 0) {
+      onDone()
+      return
+    }
+    mutation.mutate({ kind: 'update', id: initial.id, patch })
+  }
+
   return (
     <ApplicationForm
       initial={initial}
       submitting={mutation.isPending}
       error={mutation.error instanceof Error ? mutation.error.message : null}
-      onSubmit={(values) => mutation.mutate(values)}
+      onSubmit={handleSubmit}
       onCancel={onDone}
     />
   )

@@ -92,6 +92,19 @@ describe('ProofPanel', () => {
     expect(onAnchored).toHaveBeenCalledWith(saved)
   })
 
+  it('after success clears the chosen file and shows the proof details once', async () => {
+    const { svc } = renderPanel({ application: saved })
+    const input = screen.getByLabelText('Portfolio file') as HTMLInputElement
+    await userEvent.upload(input, file())
+    await userEvent.click(anchorButton())
+    expect(await screen.findByText('Proof anchored')).toBeTruthy()
+    expect(screen.queryByText('Current proof')).toBeNull()
+    expect(screen.getAllByRole('link', { name: TX })).toHaveLength(1)
+    expect(input.value).toBe('')
+    expect(anchorButton()).toBeDisabled()
+    expect(svc.storeProof).toHaveBeenCalledTimes(1)
+  })
+
   it('shows the IPFS error and never calls the chain', async () => {
     const svc = services({ uploadToIpfs: vi.fn().mockRejectedValue(new Error('Pinata upload failed')) })
     renderPanel({ svc })

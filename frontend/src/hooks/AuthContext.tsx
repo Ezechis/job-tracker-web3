@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAccount, useSignMessage } from 'wagmi'
-import { api, setUnauthorizedHandler } from '../lib/api'
+import { ApiError, api, setUnauthorizedHandler } from '../lib/api'
 import { buildSiweMessage } from '../lib/siwe'
 
 const STORAGE_KEY = 'jt.sessionAddress'
@@ -36,6 +37,7 @@ const AuthContext = createContext<AuthValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { address, chainId, status: walletStatus } = useAccount()
   const { signMessageAsync } = useSignMessage()
+  const queryClient = useQueryClient()
   const [status, setStatus] = useState<Status>('checking')
   const [sessionAddress, setSessionAddress] = useState<string | null>(read)
   const [busy, setBusy] = useState(false)
@@ -46,7 +48,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     write(null)
     setSessionAddress(null)
     setStatus('anonymous')
-  }, [])
+    // Drop cached applications/reminders so the next wallet never sees this one's data.
+    queryClient.clear()
+  }, [queryClient])
 
   useEffect(() => {
     let cancelled = false
@@ -59,8 +63,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(() => {
         if (!cancelled) setStatus('authenticated')
       })
-      .catch(() => {
-        if (!cancelled) clearSession()
+      .catch((e: unknown) => {
+        if (cancelled) return
+        // Only a 401 proves the session is gone. Any other failure (e.g. status 0, server
+        // unreachable) shows the sign-in screen but keeps the stored address, so the next
+        // page load probes the cookie again instead of forcing a fresh signature.
+        if (e instanceof ApiError && e.status === 401) clearSession()
+        else setStatus('anonymous')
       })
     return () => {
       cancelled = true

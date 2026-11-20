@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ApplicationForm } from '../src/components/ApplicationForm'
@@ -54,6 +54,27 @@ describe('ApplicationForm', () => {
       follow_up_date: null,
       notes: null,
     })
+  })
+
+  it('rejects company/role over 200 and notes over 5000 characters', async () => {
+    const { onSubmit } = setup()
+    fireEvent.change(screen.getByLabelText('Company'), { target: { value: 'a'.repeat(201) } })
+    fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'b'.repeat(201) } })
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'c'.repeat(5001) } })
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByText('Company must be 200 characters or fewer')).toBeTruthy()
+    expect(screen.getByText('Role must be 200 characters or fewer')).toBeTruthy()
+    expect(screen.getByText('Notes must be 5000 characters or fewer')).toBeTruthy()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('accepts values exactly at the limits', async () => {
+    const { onSubmit } = setup()
+    fireEvent.change(screen.getByLabelText('Company'), { target: { value: 'a'.repeat(200) } })
+    fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'b'.repeat(200) } })
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'c'.repeat(5000) } })
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
   it('prefills fields from initial', () => {

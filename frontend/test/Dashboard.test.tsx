@@ -94,6 +94,18 @@ describe('Dashboard', () => {
     await waitFor(() => expect(api.deleteApplication).toHaveBeenCalledWith(1))
   })
 
+  it('disables Confirm delete while the delete is pending', async () => {
+    vi.mocked(api.deleteApplication).mockReturnValue(new Promise(() => {}))
+    renderDashboard()
+    await screen.findByText('Acme')
+    await userEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0])
+    const confirm = screen.getByRole('button', { name: 'Confirm delete' })
+    await userEvent.click(confirm)
+    await waitFor(() => expect(confirm).toBeDisabled())
+    await userEvent.click(confirm)
+    expect(api.deleteApplication).toHaveBeenCalledTimes(1)
+  })
+
   it('cancel aborts the delete', async () => {
     renderDashboard()
     await screen.findByText('Acme')
