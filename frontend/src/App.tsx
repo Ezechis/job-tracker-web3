@@ -8,6 +8,7 @@ import { Dashboard } from './components/Dashboard'
 import { ApplicationForm } from './components/ApplicationForm'
 import { ProofPanel } from './components/ProofPanel'
 import { VerifyPanel } from './components/VerifyPanel'
+import { NotificationsBell, NotificationsPanel, useReminders } from './components/NotificationsPanel'
 import { useProofServices } from './hooks/useProofServices'
 import { api } from './lib/api'
 import type { Application, ApplicationInput } from './lib/types'
@@ -100,11 +101,23 @@ function ViewBody({ view, setView }: { view: View; setView: (v: View) => void })
   }
 }
 
+function HeaderBell({ onClick }: { onClick: () => void }) {
+  const reminders = useReminders()
+  const count = reminders.data ? reminders.data.due.length + reminders.data.overdue.length : 0
+  return <NotificationsBell count={count} onClick={onClick} />
+}
+
 export default function App() {
   const { status, signOut } = useAuth()
   const [view, setView] = useState<View>({ name: 'dashboard' })
+  const [showNotifications, setShowNotifications] = useState(false)
   const authenticated = status === 'authenticated'
   const onVerify = view.name === 'verify'
+
+  function openApplication(id: number) {
+    setShowNotifications(false)
+    setView({ name: 'form', id })
+  }
 
   return (
     <>
@@ -112,7 +125,7 @@ export default function App() {
         <div className="container header-row">
           <strong className="app-title">Job Tracker Web3</strong>
           <div className="header-actions">
-            {authenticated && <span data-slot="notifications" />}
+            {authenticated && <HeaderBell onClick={() => setShowNotifications((v) => !v)} />}
             <ConnectButton showBalance={false} />
             {authenticated && (
               <button className="btn" onClick={() => void signOut()}>
@@ -122,6 +135,11 @@ export default function App() {
           </div>
         </div>
       </header>
+      {authenticated && showNotifications && (
+        <div className="container">
+          <NotificationsPanel onOpenApplication={openApplication} />
+        </div>
+      )}
       <main className="container">
         <NetworkBanner />
         <ConnectGate>
