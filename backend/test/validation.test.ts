@@ -88,4 +88,11 @@ describe('parseId', () => {
     expect(parseId('1.5')).toBeNull()
     expect(parseId('abc')).toBeNull()
   })
+
+  it('is strict about the raw string', () => {
+    expect(parseId('12')).toBe(12)
+    for (const bad of ['1e2', '0x10', ' 7 ', '7.0', '9007199254740993', '', '07', '+7']) {
+      expect(parseId(bad)).toBeNull()
+    }
+  })
 })

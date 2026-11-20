@@ -33,6 +33,26 @@ describe('loadConfig', () => {
 
   it('requires JWT_SECRET in production', () => {
     expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow(/JWT_SECRET/)
-    expect(loadConfig({ NODE_ENV: 'production', JWT_SECRET: 'x' }).isProduction).toBe(true)
+    expect(() => loadConfig({ NODE_ENV: 'production', JWT_SECRET: '' })).toThrow(/JWT_SECRET is required in production/)
+    expect(loadConfig({ NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(32) }).isProduction).toBe(true)
+  })
+
+  it('rejects a short JWT_SECRET in production', () => {
+    expect(() => loadConfig({ NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(31) })).toThrow(/at least 32/)
+  })
+
+  it('treats an empty JWT_SECRET as unset in dev', () => {
+    const c = loadConfig({ JWT_SECRET: '' })
+    expect(c.jwtSecret).toBe(loadConfig({}).jwtSecret)
+    expect(c.jwtSecret.length).toBeGreaterThan(10)
+  })
+
+  it.each(['', 'abc', '0', '70000', '-1', '1.5', '65536'])('rejects invalid PORT %j', (PORT) => {
+    expect(() => loadConfig({ PORT })).toThrow(/PORT/)
+  })
+
+  it('accepts valid PORT values', () => {
+    expect(loadConfig({ PORT: '4000' }).port).toBe(4000)
+    expect(loadConfig({ PORT: '65535' }).port).toBe(65535)
   })
 })

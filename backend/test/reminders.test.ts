@@ -131,3 +131,11 @@ describe('POST /api/applications/:id/reminder/dismiss', () => {
     expect((await a.get('/api/reminders')).body.overdue).toHaveLength(1)
   })
 })
+
+describe('classifyReminders tiebreak', () => {
+  it('orders rows with equal follow_up_date by id', () => {
+    const t = TODAY_START + HOUR
+    const { due } = classifyReminders([row(9, t), row(2, t), row(5, t)], NOW)
+    expect(due.map((a) => a.id)).toEqual([2, 5, 9])
+  })
+})

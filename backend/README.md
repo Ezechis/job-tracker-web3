@@ -8,6 +8,7 @@ address in that JWT. The backend never touches the chain.
 ## Quick start
 
 ```bash
+cd backend
 npm install
 npm test        # vitest + supertest
 npm run dev     # tsx watch src/server.ts (auto-reload)
@@ -24,16 +25,16 @@ built in, so nothing is required to run locally.
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `PORT` | `3001` | HTTP port. |
-| `JWT_SECRET` | insecure dev default | **Required when `NODE_ENV=production`** (startup fails without it). Outside production an insecure built-in default is used. |
+| `PORT` | `3001` | HTTP port, an integer 1-65535 (anything else, including empty, fails startup). |
+| `JWT_SECRET` | insecure dev default | An empty value counts as unset. **Required when `NODE_ENV=production`**, where it must be at least 32 characters (startup fails otherwise). Outside production an insecure built-in default is used. |
 | `DB_PATH` | `./data/tracker.db` | SQLite file; the schema is applied on startup. |
 | `SIWE_DOMAIN` | `localhost:5173` | Must equal the `domain` in the SIWE message the frontend builds, i.e. the frontend's `window.location.host`. |
 | `CORS_ORIGIN` | `http://localhost:5173` | Allowed browser origin (credentials enabled). |
-| `NODE_ENV` | unset | `production` makes the session cookie `Secure` and requires `JWT_SECRET`. |
+| `NODE_ENV` | unset | `production` makes the session cookie `Secure` and requires a `JWT_SECRET` of 32+ characters. |
 
 ### Creating a local `.env`
 
-No `.env` or `.env.example` is committed, and `.env` is git-ignored. To
+No `.env` or `.env.example` is committed, and `.env` is git-ignored. The spec's `.env.example` is intentionally omitted (writing it is blocked in this environment); the variable table above is the substitute. To
 override defaults, create `backend/.env` yourself with plain `KEY=value` lines,
 for example:
 
@@ -84,7 +85,9 @@ Everything under `/api` requires a valid session cookie.
   `{ "due": [...], "overdue": [...] }`. "Today" is the current **UTC** day:
   `due` is `startOfUtcDay(now) <= follow_up_date <= now`, `overdue` is
   `follow_up_date < startOfUtcDay(now)`. Both lists are sorted by
-  `follow_up_date` ascending.
+  `follow_up_date` ascending (ties by id). Because "today" is bucketed by UTC
+  day, the frontend should send `follow_up_date` as UTC-midnight epoch ms for
+  date-picker values, e.g. `new Date('YYYY-MM-DD').getTime()`.
 
 ### Session
 

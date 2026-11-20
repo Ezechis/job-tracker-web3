@@ -40,8 +40,9 @@ export const loginSchema = z
 export const idParamSchema = z.coerce.number().int().positive()
 
 export function parseId(raw: string): number | null {
-  const r = idParamSchema.safeParse(raw)
-  return r.success ? r.data : null
+  if (!/^[1-9]\d*$/.test(raw)) return null
+  const n = Number(raw)
+  return Number.isSafeInteger(n) ? n : null
 }
 
 export function validateBody<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>): RequestHandler {

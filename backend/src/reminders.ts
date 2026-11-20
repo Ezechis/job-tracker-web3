@@ -15,7 +15,7 @@ export function classifyReminders(
   now: number,
 ): { due: Application[]; overdue: Application[] } {
   const dayStart = startOfUtcDay(now)
-  const sorted = [...rows].sort((x, y) => (x.follow_up_date ?? 0) - (y.follow_up_date ?? 0))
+  const sorted = [...rows].sort((x, y) => (x.follow_up_date ?? 0) - (y.follow_up_date ?? 0) || x.id - y.id)
   const due: Application[] = []
   const overdue: Application[] = []
   for (const row of sorted) {

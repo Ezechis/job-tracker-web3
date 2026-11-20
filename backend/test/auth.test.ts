@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import request from 'supertest'
 import express, { type Express } from 'express'
 import cookieParser from 'cookie-parser'
@@ -93,6 +93,21 @@ describe('POST /login', () => {
     const nonce = await freshNonce(app)
     const { message, signature } = await signSiwe(wallet, nonce, { domain: 'evil.example.com' })
     expect((await request(app).post('/login').send({ message, signature })).status).toBe(401)
+  })
+
+  it('returns a 500 JSON response (not a hang) when the db write throws', async () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { app, db } = makeTestApp()
+    const wallet = Wallet.createRandom()
+    const nonce = await freshNonce(app)
+    const { message, signature } = await signSiwe(wallet, nonce)
+    db.exec('DROP TABLE users')
+
+    const res = await request(app).post('/login').send({ message, signature })
+
+    expect(res.status).toBe(500)
+    expect(res.body).toEqual({ error: 'Internal server error' })
+    errSpy.mockRestore()
   })
 
   it('rejects an unparseable SIWE message with 401 and a malformed body with 400', async () => {
