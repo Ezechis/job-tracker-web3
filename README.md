@@ -5,6 +5,9 @@ portfolio provenance. Users sign in with their wallet, track applications, and
 anchor a hash of their portfolio file on Sepolia so anyone can later check that
 a file has not been altered.
 
+**New here?** See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the big picture — the three
+layers, the on-chain/off-chain split, and the portfolio proof/verify data flow.
+
 ## Layers
 
 | Folder | What it is | Docs |
