@@ -1,0 +1,98 @@
+import { useState, type FormEvent } from 'react'
+import { dateInputToMs, msToDateInput } from '../lib/dates'
+import { STATUSES, type Application, type ApplicationInput, type Status } from '../lib/types'
+
+interface Props {
+  initial?: Application
+  submitting?: boolean
+  error?: string | null
+  onSubmit: (values: ApplicationInput) => void
+  onCancel: () => void
+}
+
+interface Errors {
+  company?: string
+  role?: string
+}
+
+export function ApplicationForm({ initial, submitting = false, error = null, onSubmit, onCancel }: Props) {
+  const [company, setCompany] = useState(initial?.company ?? '')
+  const [role, setRole] = useState(initial?.role ?? '')
+  const [status, setStatus] = useState<Status>(initial?.status ?? 'Saved')
+  const [appliedDate, setAppliedDate] = useState(msToDateInput(initial?.applied_date))
+  const [followUpDate, setFollowUpDate] = useState(msToDateInput(initial?.follow_up_date))
+  const [notes, setNotes] = useState(initial?.notes ?? '')
+  const [errors, setErrors] = useState<Errors>({})
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    const next: Errors = {}
+    if (!company.trim()) next.company = 'Company is required'
+    if (!role.trim()) next.role = 'Role is required'
+    setErrors(next)
+    if (next.company || next.role) return
+    onSubmit({
+      company: company.trim(),
+      role: role.trim(),
+      status,
+      applied_date: dateInputToMs(appliedDate),
+      follow_up_date: dateInputToMs(followUpDate),
+      notes: notes.trim() || null,
+    })
+  }
+
+  return (
+    <form className="card" onSubmit={handleSubmit} noValidate>
+      <h2>{initial ? 'Edit application' : 'Add application'}</h2>
+      {error && (
+        <div role="alert" className="alert alert-error">
+          {error}
+        </div>
+      )}
+      <div className="form-row">
+        <div className="field">
+          <label htmlFor="app-company">Company</label>
+          <input id="app-company" value={company} onChange={(e) => setCompany(e.target.value)} />
+          {errors.company && <span className="field-error">{errors.company}</span>}
+        </div>
+        <div className="field">
+          <label htmlFor="app-role">Role</label>
+          <input id="app-role" value={role} onChange={(e) => setRole(e.target.value)} />
+          {errors.role && <span className="field-error">{errors.role}</span>}
+        </div>
+      </div>
+      <div className="form-row">
+        <div className="field">
+          <label htmlFor="app-status">Status</label>
+          <select id="app-status" value={status} onChange={(e) => setStatus(e.target.value as Status)}>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="app-applied">Applied date</label>
+          <input id="app-applied" type="date" value={appliedDate} onChange={(e) => setAppliedDate(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="app-followup">Follow-up date</label>
+          <input id="app-followup" type="date" value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} />
+        </div>
+      </div>
+      <div className="field">
+        <label htmlFor="app-notes">Notes</label>
+        <textarea id="app-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </div>
+      <div className="form-actions">
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
+          Save
+        </button>
+        <button type="button" className="btn" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}

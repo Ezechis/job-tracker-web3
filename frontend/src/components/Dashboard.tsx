@@ -1,0 +1,182 @@
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api } from '../lib/api'
+import { formatDate } from '../lib/dates'
+import { reminderFlag } from '../lib/reminders'
+import { STATUSES, type Application, type Status } from '../lib/types'
+import { StatusBadge } from './StatusBadge'
+
+interface Props {
+  onAdd: () => void
+  onEdit: (id: number) => void
+  onProof: (id: number) => void
+}
+
+const ETHERSCAN_TX = 'https://sepolia.etherscan.io/tx/'
+
+function errorMessage(e: unknown): string {
+  return e instanceof Error ? e.message : 'Something went wrong'
+}
+
+export function Dashboard({ onAdd, onEdit, onProof }: Props) {
+  const qc = useQueryClient()
+  const [confirmingId, setConfirmingId] = useState<number | null>(null)
+  const query = useQuery({ queryKey: ['applications'], queryFn: api.listApplications })
+
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ['applications'] })
+    void qc.invalidateQueries({ queryKey: ['reminders'] })
+  }
+  const statusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: number; status: Status }) => api.updateApplication(id, { status }),
+    onSuccess: refresh,
+  })
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => api.deleteApplication(id),
+    onSuccess: () => {
+      setConfirmingId(null)
+      refresh()
+    },
+  })
+
+  if (query.isPending) return <p>Loading applications…</p>
+  if (query.isError) {
+    return (
+      <div className="alert alert-error" role="alert">
+        {errorMessage(query.error)}{' '}
+        <button className="btn" onClick={() => void query.refetch()}>
+          Retry
+        </button>
+      </div>
+    )
+  }
+
+  const apps = query.data
+  const mutationError = statusMutation.error ?? deleteMutation.error
+
+  return (
+    <section>
+      <div className="section-head">
+        <h2>Applications</h2>
+        <button className="btn btn-primary" onClick={onAdd}>
+          Add application
+        </button>
+      </div>
+      {mutationError && (
+        <div className="alert alert-error" role="alert">
+          {errorMessage(mutationError)}
+        </div>
+      )}
+      {apps.length === 0 ? (
+        <p className="muted">No applications yet — add your first one.</p>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Company / Role</th>
+                <th>Status</th>
+                <th>Applied</th>
+                <th>Follow-up</th>
+                <th>Proof</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {apps.map((app) => (
+                <Row
+                  key={app.id}
+                  app={app}
+                  confirming={confirmingId === app.id}
+                  onStatus={(status) => statusMutation.mutate({ id: app.id, status })}
+                  onEdit={() => onEdit(app.id)}
+                  onProof={() => onProof(app.id)}
+                  onAskDelete={() => setConfirmingId(app.id)}
+                  onCancelDelete={() => setConfirmingId(null)}
+                  onConfirmDelete={() => deleteMutation.mutate(app.id)}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
+
+interface RowProps {
+  app: Application
+  confirming: boolean
+  onStatus: (s: Status) => void
+  onEdit: () => void
+  onProof: () => void
+  onAskDelete: () => void
+  onCancelDelete: () => void
+  onConfirmDelete: () => void
+}
+
+function Row({ app, confirming, onStatus, onEdit, onProof, onAskDelete, onCancelDelete, onConfirmDelete }: RowProps) {
+  const flag = reminderFlag(app, Date.now())
+  return (
+    <tr>
+      <td>
+        <strong>{app.company}</strong>
+        <div className="muted">{app.role}</div>
+      </td>
+      <td>
+        <StatusBadge status={app.status} />{' '}
+        <select
+          className={`badge badge-${app.status}`}
+          aria-label={`Status for ${app.company}`}
+          value={app.status}
+          onChange={(e) => onStatus(e.target.value as Status)}
+        >
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </td>
+      <td>{formatDate(app.applied_date)}</td>
+      <td>
+        {formatDate(app.follow_up_date)}
+        {flag === 'overdue' && <span className="flag-overdue"> Overdue</span>}
+        {flag === 'due' && <span className="flag-due"> Due today</span>}
+      </td>
+      <td>
+        {app.tx_hash ? (
+          <a href={`${ETHERSCAN_TX}${app.tx_hash}`} target="_blank" rel="noreferrer">
+            Anchored
+          </a>
+        ) : (
+          '—'
+        )}
+      </td>
+      <td>
+        <div className="row-actions">
+          <button className="btn" onClick={onEdit}>
+            Edit
+          </button>
+          <button className="btn" onClick={onProof}>
+            Proof
+          </button>
+          {confirming ? (
+            <>
+              <button className="btn btn-danger" onClick={onConfirmDelete}>
+                Confirm delete
+              </button>
+              <button className="btn" onClick={onCancelDelete}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button className="btn" onClick={onAskDelete}>
+              Delete
+            </button>
+          )}
+        </div>
+      </td>
+    </tr>
+  )
+}
