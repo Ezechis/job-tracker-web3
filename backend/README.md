@@ -1,6 +1,6 @@
 # Job Tracker Backend
 
-Express + SQLite (`better-sqlite3`) API for the Web3 job-application tracker.
+Express + SQLite (libSQL via `@libsql/client`; Turso in production) API for the Web3 job-application tracker.
 Users sign in with their wallet via Sign-In with Ethereum (SIWE); the server
 issues a JWT in an httpOnly cookie. Every application is scoped to the wallet
 address in that JWT. The backend never touches the chain.
@@ -93,7 +93,7 @@ Everything under `/api` requires a valid session cookie.
 
 ### Session
 
-The cookie is named `session` (httpOnly, `SameSite=Lax`, `Secure` in
+The cookie is named `session` (httpOnly; `SameSite=Lax` in development, `SameSite=None; Secure` in
 production). It holds an HS256 JWT valid for 24 hours. Nonces are single-use and
 expire after 5 minutes.
 

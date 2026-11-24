@@ -26,7 +26,7 @@ Create `frontend/.env` yourself with plain `KEY=value` lines. It is not committe
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:3001` | Backend API base URL (trailing slashes stripped) |
+| `VITE_API_BASE_URL` | `http://localhost:3001` | Backend API base URL (trailing slashes stripped). Set this in Vercel to the deployed backend URL for production. |
 | `VITE_PINATA_JWT` | empty | Pinata JWT used to pin portfolio files to IPFS from the browser |
 | `VITE_SEPOLIA_RPC_URL` | unset (public RPC) | Optional Sepolia JSON-RPC endpoint |
 | `VITE_WALLETCONNECT_PROJECT_ID` | `job-tracker-dev` | WalletConnect Cloud project id for RainbowKit |

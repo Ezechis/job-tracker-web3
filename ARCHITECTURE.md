@@ -41,7 +41,7 @@ database where edits are instant and free. This split is the core design decisio
 | Layer | Stack | Responsibility |
 |-------|-------|----------------|
 | **`contracts/`** | Solidity `^0.8.24`, Hardhat | `PortfolioRegistry` — stores per-user proofs (hash, CID, timestamp); `storeProof` / `getProofs` / `proofCount` / `verify`. Deployed to Sepolia. |
-| **`backend/`** | Express, `better-sqlite3`, `siwe`, JWT, zod | SIWE login (nonce → verify → httpOnly cookie); applications CRUD scoped to the wallet; the reminders / "Notification API". Never touches the chain. |
+| **`backend/`** | Express, `@libsql/client` (SQLite locally, Turso in production), `siwe`, JWT, zod | SIWE login (nonce → verify → httpOnly cookie); applications CRUD scoped to the wallet; the reminders / "Notification API". Never touches the chain. |
 | **`frontend/`** | React, Vite, TypeScript, wagmi v2, viem, RainbowKit | The whole UI. Talks to the backend (records), IPFS (upload), and the chain (proof tx + verify reads) directly via MetaMask. |
 | **`shared/`** | generated JSON | `deployment.json` — the deployed contract address + ABI, the handoff the frontend consumes. |
 
@@ -94,9 +94,9 @@ re-select the file → re-hash → contract verify(user, hash)
 
 - **Contracts:** 7 Hardhat tests. Deployed to Sepolia at
   `0x9AC8E1fbdEF0Ae11b8d377B79ec450770BC365e3`.
-- **Backend:** 76 tests (Vitest + supertest) — SIWE auth, CRUD ownership, reminder
+- **Backend:** 88 tests (Vitest + supertest) — SIWE auth, CRUD ownership, reminder
   computation, validation.
-- **Frontend:** 94 tests (Vitest), `tsc` + production build clean. Wallet / IPFS /
+- **Frontend:** 101 tests (Vitest), `tsc` + production build clean. Wallet / IPFS /
   on-chain calls are unit-tested with mocks; the full MetaMask→Sepolia→Pinata path is
   checked via the manual demo script in `frontend/README.md`.
 
