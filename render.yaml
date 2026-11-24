@@ -1,0 +1,23 @@
+# Render Blueprint for the backend. See DEPLOY.md.
+services:
+  - type: web
+    name: job-tracker-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /nonce
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: JWT_SECRET
+        generateValue: true      # Render creates a long random secret for you
+      - key: TURSO_DATABASE_URL
+        sync: false              # you paste this in the Render dashboard
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: ALLOWED_ORIGIN
+        sync: false              # your Vercel URL, e.g. https://job-tracker.vercel.app
