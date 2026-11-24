@@ -7,8 +7,13 @@ import type { NonceStore } from './nonces'
 import { SESSION_COOKIE, signSession, verifySession } from './session'
 import { loginSchema, validateBody } from './validation'
 
-function cookieOptions(config: Config): CookieOptions {
-  return { httpOnly: true, sameSite: 'lax', secure: config.isProduction, path: '/' }
+export function cookieOptions(config: Config): CookieOptions {
+  // Frontend (Vercel) and backend (Render) are different sites in production, so the session
+  // cookie must be SameSite=None (which browsers only accept with Secure). Locally both run
+  // over http on localhost, so Lax/non-Secure keeps dev working.
+  return config.isProduction
+    ? { httpOnly: true, secure: true, sameSite: 'none', path: '/' }
+    : { httpOnly: true, secure: false, sameSite: 'lax', path: '/' }
 }
 
 export function callerAddress(res: Response): string {

@@ -23,7 +23,8 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 export function createApp({ db, config, now = Date.now }: AppDeps): Express {
   const app = express()
   app.disable('x-powered-by')
-  app.use(cors({ origin: config.corsOrigin, credentials: true }))
+  app.set('trust proxy', 1)
+  app.use(cors({ origin: config.allowedOrigins, credentials: true }))
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
 

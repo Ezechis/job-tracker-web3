@@ -27,10 +27,12 @@ built in, so nothing is required to run locally.
 |----------|---------|-------|
 | `PORT` | `3001` | HTTP port, an integer 1-65535 (anything else, including empty, fails startup). |
 | `JWT_SECRET` | insecure dev default | An empty value counts as unset. **Required when `NODE_ENV=production`**, where it must be at least 32 characters (startup fails otherwise). Outside production an insecure built-in default is used. |
-| `DB_PATH` | `./data/tracker.db` | SQLite file; the schema is applied on startup. |
-| `SIWE_DOMAIN` | `localhost:5173` | Must equal the `domain` in the SIWE message the frontend builds, i.e. the frontend's `window.location.host`. |
-| `CORS_ORIGIN` | `http://localhost:5173` | Allowed browser origin (credentials enabled). |
-| `NODE_ENV` | unset | `production` makes the session cookie `Secure` and requires a `JWT_SECRET` of 32+ characters. |
+| `DB_PATH` | `./data/tracker.db` | Local SQLite file (or `:memory:`); the schema is applied on startup. Ignored when `TURSO_DATABASE_URL` is set. |
+| `TURSO_DATABASE_URL` | unset | `libsql://...` Turso database. **Required in production.** |
+| `TURSO_AUTH_TOKEN` | unset | Auth token for the Turso database. |
+| `SIWE_DOMAIN` | host of first `ALLOWED_ORIGIN` | Must equal the `domain` in the SIWE message the frontend builds, i.e. the frontend's `window.location.host`. |
+| `ALLOWED_ORIGIN` | `http://localhost:5173` | Comma-separated allowed browser origins (credentials enabled). **Required in production.** |
+| `NODE_ENV` | unset | `production` makes the session cookie `Secure; SameSite=None` and requires a `JWT_SECRET` of 32+ characters, `TURSO_DATABASE_URL` and `ALLOWED_ORIGIN`. |
 
 ### Creating a local `.env`
 
@@ -42,7 +44,7 @@ for example:
 PORT=3001
 JWT_SECRET=<a long random string>
 SIWE_DOMAIN=localhost:5173
-CORS_ORIGIN=http://localhost:5173
+ALLOWED_ORIGIN=http://localhost:5173
 ```
 
 ## API

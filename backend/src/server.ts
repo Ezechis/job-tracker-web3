@@ -5,8 +5,7 @@ import { createApp } from './app'
 
 async function main() {
   const config = loadConfig()
-  const url = config.dbPath === ':memory:' ? ':memory:' : `file:${config.dbPath}`
-  const db = await openDb(url)
+  const db = await openDb(config.dbUrl, config.dbAuthToken)
   const app = createApp({ db, config })
   app.listen(config.port, () => {
     console.log(`job-tracker backend listening on http://localhost:${config.port}`)

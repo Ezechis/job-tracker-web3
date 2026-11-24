@@ -11,8 +11,8 @@ export type TestWallet = Wallet | HDNodeWallet
 
 export const TEST_DOMAIN = 'localhost:5173'
 
-export async function makeTestApp() {
-  const config = loadConfig({ JWT_SECRET: 'test-secret', SIWE_DOMAIN: TEST_DOMAIN, DB_PATH: ':memory:' })
+export async function makeTestApp(env: Record<string, string> = {}) {
+  const config = loadConfig({ JWT_SECRET: 'test-secret', SIWE_DOMAIN: TEST_DOMAIN, ...env })
   const db = await openDb(':memory:')
   let current = Date.now()
   const app = createApp({ db, config, now: () => current })
