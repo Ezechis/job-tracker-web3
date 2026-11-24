@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS applications (
 export async function openDb(url: string, authToken?: string): Promise<Db> {
   if (url.startsWith('file:')) mkdirSync(dirname(url.slice('file:'.length)), { recursive: true })
   const db = createClient({ url, authToken })
+  // PRAGMA foreign_keys is per-connection. It is reliably applied for ':memory:' (a single
+  // connection, used by tests) but NOT for Turso over HTTPS or pooled file connections, so
+  // production does not rely on FK enforcement: the app guarantees it because requireAuth
+  // confirms the user row exists before any write, and users are never deleted.
   await db.execute('PRAGMA foreign_keys = ON')
   await db.executeMultiple(SCHEMA)
   return db

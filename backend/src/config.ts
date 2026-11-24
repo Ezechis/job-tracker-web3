@@ -34,11 +34,16 @@ function parseOrigins(raw: string): string[] {
   const parts = raw.split(',').map((s) => s.trim()).filter(Boolean)
   if (parts.length === 0) throw new Error('ALLOWED_ORIGIN must contain at least one origin')
   return parts.map((o) => {
+    const invalid = () => new Error(`ALLOWED_ORIGIN has an invalid origin: "${o}"`)
+    let u: URL
     try {
-      return new URL(o).origin
+      u = new URL(o)
     } catch {
-      throw new Error(`ALLOWED_ORIGIN has an invalid origin: "${o}"`)
+      throw invalid()
     }
+    // Opaque origins (file:, data:) serialise to "null"; only http(s) origins are valid.
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') throw invalid()
+    return u.origin
   })
 }
 
@@ -52,7 +57,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   const tursoUrl = nonEmpty(env.TURSO_DATABASE_URL)
   if (isProduction && !tursoUrl) throw new Error('TURSO_DATABASE_URL is required in production')
-  const dbPath = env.DB_PATH ?? './data/tracker.db'
+  const dbPath = nonEmpty(env.DB_PATH) ?? './data/tracker.db'
   const dbUrl = tursoUrl ?? (dbPath === ':memory:' ? ':memory:' : `file:${dbPath}`)
 
   const originRaw = nonEmpty(env.ALLOWED_ORIGIN)

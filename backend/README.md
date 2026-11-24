@@ -32,6 +32,7 @@ built in, so nothing is required to run locally.
 | `TURSO_AUTH_TOKEN` | unset | Auth token for the Turso database. |
 | `SIWE_DOMAIN` | host of first `ALLOWED_ORIGIN` | Must equal the `domain` in the SIWE message the frontend builds, i.e. the frontend's `window.location.host`. |
 | `ALLOWED_ORIGIN` | `http://localhost:5173` | Comma-separated allowed browser origins (credentials enabled). **Required in production.** |
+| `CORS_ORIGIN` | - | Renamed to `ALLOWED_ORIGIN`; the old name is ignored. |
 | `NODE_ENV` | unset | `production` makes the session cookie `Secure; SameSite=None` and requires a `JWT_SECRET` of 32+ characters, `TURSO_DATABASE_URL` and `ALLOWED_ORIGIN`. |
 
 ### Creating a local `.env`

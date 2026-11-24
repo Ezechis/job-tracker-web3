@@ -42,8 +42,12 @@ describe('loadConfig', () => {
     expect(c.siweDomain).toBe('a.vercel.app')
   })
 
-  it.each(['*', 'not a url', ','])('rejects invalid ALLOWED_ORIGIN %j', (ALLOWED_ORIGIN) => {
+  it.each(['*', 'not a url', ',', 'file:///x', 'data:text/plain,hi'])('rejects invalid ALLOWED_ORIGIN %j', (ALLOWED_ORIGIN) => {
     expect(() => loadConfig({ ALLOWED_ORIGIN })).toThrow(/ALLOWED_ORIGIN/)
+  })
+
+  it('treats an empty DB_PATH as unset', () => {
+    expect(loadConfig({ DB_PATH: '' }).dbUrl).toBe('file:./data/tracker.db')
   })
 
   it('requires JWT_SECRET, TURSO_DATABASE_URL and ALLOWED_ORIGIN in production', () => {

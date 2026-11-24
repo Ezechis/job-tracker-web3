@@ -11,7 +11,7 @@ describe('openDb', () => {
     expect(rows.map((r) => r.name)).toEqual(['applications', 'users'])
   })
 
-  it('enforces the user_address foreign key', async () => {
+  it('enforces the user_address foreign key on the in-memory connection', async () => {
     const db = await openDb(':memory:')
     await expect(
       run(db, "INSERT INTO applications (user_address, company, role, created_at, updated_at) VALUES ('0xabc','A','B',1,1)"),

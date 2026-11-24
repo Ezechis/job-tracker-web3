@@ -41,6 +41,18 @@ describe('production cookie', () => {
   })
 })
 
+describe('logout', () => {
+  it('clears the cookie with SameSite=None; Secure in production', async () => {
+    const { app } = await makeTestApp(PROD_ENV)
+    const res = await request(app).post('/logout')
+    expect(res.status).toBe(204)
+    const cookie = String(res.headers['set-cookie'])
+    expect(cookie).toContain('session=;')
+    expect(cookie).toMatch(/SameSite=None/i)
+    expect(cookie).toMatch(/Secure/i)
+  })
+})
+
 describe('CORS', () => {
   it('echoes the allowed origin with credentials, never *', async () => {
     const { app } = await makeTestApp(PROD_ENV)

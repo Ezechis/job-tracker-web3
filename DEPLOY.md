@@ -45,6 +45,7 @@ including `NODE_ENV=production` and a `JWT_SECRET` of at least 32 random charact
 4. Open **Environment Variables** and add:
    - `VITE_API_BASE_URL` = your `BACKEND_URL` (no trailing slash)
    - `VITE_PINATA_JWT` = your Pinata JWT
+   - Optional: `VITE_WALLETCONNECT_PROJECT_ID` (only needed for the WalletConnect option; MetaMask works without it)
 5. Click **Deploy**. When done, copy your site URL (like `https://job-tracker-web3.vercel.app`). Save as `FRONTEND_URL`.
 
 ## 4. Tell the backend who the frontend is
@@ -68,6 +69,7 @@ including `NODE_ENV=production` and a `JWT_SECRET` of at least 32 random charact
 | Sign-in succeeds but you land back on the sign-in screen | Your browser blocks cross-site cookies. Use normal Chrome; Safari, Brave and incognito windows block them. |
 | "Signature verification failed" | `ALLOWED_ORIGIN` is wrong or you opened the site via a different URL (e.g. a Vercel preview URL). Use the production `FRONTEND_URL`. |
 | Render deploy fails with "… is required in production" | An env var is missing — add it in Render → Environment. |
+| Vercel build fails on `shared/deployment.json` | In Vercel Project Settings > General, enable "Include source files outside of the Root Directory in the Build Step" and redeploy. |
 | Changed an env var on Vercel but nothing changed | Vercel bakes `VITE_*` values in at build time: Deployments → **Redeploy**. |
 
 ## Updating later
