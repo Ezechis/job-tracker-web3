@@ -8,6 +8,7 @@ import { WagmiProvider } from 'wagmi'
 import App from './App'
 import { AuthProvider } from './hooks/AuthContext'
 import { wagmiConfig } from './wagmi'
+import { applyTheme, getInitialTheme } from './theme'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -15,6 +16,8 @@ const queryClient = new QueryClient({
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
+
+applyTheme(getInitialTheme())
 
 createRoot(root).render(
   <StrictMode>

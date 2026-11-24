@@ -1,0 +1,33 @@
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0;
+  --text: #0f172a; --text-muted: #64748b;
+  --primary: #4f46e5; --primary-hover: #4338ca; --primary-contrast: #ffffff;
+  --focus: rgba(79, 70, 229, 0.45);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.1);
+
+  --c-saved: #64748b; --c-applied: #2563eb; --c-interviewing: #d97706; --c-offer: #16a34a; --c-rejected: #dc2626;
+  --c-success: #16a34a; --c-error: #dc2626; --c-warning: #d97706; --c-info: #2563eb;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 24px; --fs-2xl: 32px; --fs-3xl: 40px;
+  --radius-sm: 6px; --radius: 10px; --radius-lg: 16px; --radius-full: 999px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b1120; --surface: #111827; --surface-2: #0f172a; --border: #243244;
+  --text: #e8edf5; --text-muted: #94a3b8;
+  --primary: #6366f1; --primary-hover: #818cf8; --primary-contrast: #ffffff;
+  --focus: rgba(129, 140, 248, 0.5);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* TEMPORARY legacy aliases for not-yet-migrated rules — removed in Task 7 */
+:root {
+  --muted: var(--text-muted); --primary-text: var(--primary-contrast); --danger: var(--c-error);
+  --warn-bg: #fff4e0; --warn-text: #8a5300; --error-bg: #ffe8e8; --error-text: #a51d1d; --ok-bg: #e6f6ea; --ok-text: #1e6b34;
+}
