@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { formatDate } from '../lib/dates'
 import type { Application } from '../lib/types'
+import { ListSkeleton } from './Skeleton'
 
 const REFETCH_INTERVAL_MS = 60_000
 
@@ -79,7 +80,7 @@ export function NotificationsPanel({ onOpenApplication }: { onOpenApplication: (
 
   let body
   if (query.isPending) {
-    body = <p>Loading reminders…</p>
+    body = <ListSkeleton label="Loading reminders…" rows={2} />
   } else if (query.isError) {
     body = (
       <div className="alert alert-error" role="alert">

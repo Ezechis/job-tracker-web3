@@ -87,3 +87,25 @@ tbody tr:last-child td { border-bottom: 0; } tbody tr:hover { background: var(--
   td { border: 0; padding: var(--space-2) var(--space-4); display: flex; justify-content: space-between; gap: var(--space-3); }
   td::before { content: attr(data-label); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; color: var(--text-muted); flex-shrink: 0; }
 }
+
+/* Forms */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--space-4); }
+.field label, .field > span:first-child { font-weight: 600; font-size: var(--fs-sm); }
+.field input, .field select, .field textarea { font: inherit; font-size: var(--fs-md); padding: 10px 12px; min-height: 42px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); transition: border-color .15s, box-shadow .15s; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: var(--text-muted); }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { border-color: var(--primary); }
+.field input[aria-invalid='true'] { border-color: var(--c-error); }
+.field textarea { min-height: 112px; resize: vertical; }
+.field-error { color: var(--c-error); font-size: var(--fs-sm); font-weight: 500; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 var(--space-4); }
+.form-card { max-width: 760px; }
+
+/* Notifications */
+.btn[aria-label='Notifications'] { position: relative; gap: 6px; }
+.notif-count { background: var(--c-error); color: #fff; border-radius: var(--radius-full); padding: 0 6px; min-width: 18px; text-align: center; font-size: var(--fs-xs); font-weight: 700; line-height: 18px; }
+.notif-panel { margin-top: var(--space-3); } .notif-panel h2 { font-size: var(--fs-lg); }
+.notif-panel h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .05em; }
+.notif-list { list-style: none; margin: 0; padding: 0; }
+.notif-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--primary); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }

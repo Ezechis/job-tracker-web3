@@ -56,7 +56,7 @@ export function ApplicationForm({ initial, submitting = false, error = null, onS
   }
 
   return (
-    <form className="card" onSubmit={handleSubmit} noValidate>
+    <form className="card form-card" onSubmit={handleSubmit} noValidate>
       <h2>{initial ? 'Edit application' : 'Add application'}</h2>
       {error && (
         <div role="alert" className="alert alert-error">
@@ -66,13 +66,25 @@ export function ApplicationForm({ initial, submitting = false, error = null, onS
       <div className="form-row">
         <div className="field">
           <label htmlFor="app-company">Company</label>
-          <input id="app-company" value={company} onChange={(e) => setCompany(e.target.value)} />
-          {errors.company && <span className="field-error">{errors.company}</span>}
+          <input
+            id="app-company"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            aria-invalid={errors.company ? true : undefined}
+            aria-describedby={errors.company ? 'app-company-err' : undefined}
+          />
+          {errors.company && <span id="app-company-err" className="field-error">{errors.company}</span>}
         </div>
         <div className="field">
           <label htmlFor="app-role">Role</label>
-          <input id="app-role" value={role} onChange={(e) => setRole(e.target.value)} />
-          {errors.role && <span className="field-error">{errors.role}</span>}
+          <input
+            id="app-role"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            aria-invalid={errors.role ? true : undefined}
+            aria-describedby={errors.role ? 'app-role-err' : undefined}
+          />
+          {errors.role && <span id="app-role-err" className="field-error">{errors.role}</span>}
         </div>
       </div>
       <div className="form-row">
@@ -97,8 +109,14 @@ export function ApplicationForm({ initial, submitting = false, error = null, onS
       </div>
       <div className="field">
         <label htmlFor="app-notes">Notes</label>
-        <textarea id="app-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
-        {errors.notes && <span className="field-error">{errors.notes}</span>}
+        <textarea
+          id="app-notes"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          aria-invalid={errors.notes ? true : undefined}
+          aria-describedby={errors.notes ? 'app-notes-err' : undefined}
+        />
+        {errors.notes && <span id="app-notes-err" className="field-error">{errors.notes}</span>}
       </div>
       <div className="form-actions">
         <button type="submit" className="btn btn-primary" disabled={submitting}>
