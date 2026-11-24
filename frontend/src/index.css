@@ -1,19 +1,7 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
+@import './styles/components.css';
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  margin: 1rem auto;
-}
-
-.app-header { background: var(--surface); border-bottom: 1px solid var(--border); }
-.header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.app-title { font-size: 1.1rem; }
-.header-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-.tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
 
 table { width: 100%; border-collapse: collapse; background: var(--surface); }
 th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -33,24 +21,7 @@ th { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 .badge-Offer { background: #dff5e5; color: #1e6b34; }
 .badge-Rejected { background: #fde4e4; color: #a51d1d; }
 
-.btn {
-  font: inherit;
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-.btn:hover:not(:disabled) { border-color: var(--muted); }
-.btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
-.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 
-.alert { padding: 0.6rem 0.85rem; border-radius: var(--radius); margin: 0.75rem 0; border: 1px solid transparent; }
-.alert-error { background: var(--error-bg); color: var(--error-text); border-color: #f5c2c2; }
-.alert-warn { background: var(--warn-bg); color: var(--warn-text); border-color: #f3d9a8; }
-.alert-ok { background: var(--ok-bg); color: var(--ok-text); border-color: #b9e3c4; }
 
 .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.85rem; }
 .field label { font-weight: 600; font-size: 0.9rem; }
@@ -69,10 +40,8 @@ th { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 .flag-due { color: var(--warn-text); font-weight: 600; }
 .flag-overdue { color: var(--error-text); font-weight: 600; }
 
-.section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .section-head h2 { margin: 0; }
 .row-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
-.form-actions { display: flex; gap: 0.5rem; }
 td select.badge { border: 1px solid var(--border); font: inherit; font-size: 0.8rem; cursor: pointer; }
 
 .btn[aria-label="Notifications"] { display: inline-flex; align-items: center; gap: 0.35rem; }

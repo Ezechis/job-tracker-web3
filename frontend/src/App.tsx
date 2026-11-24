@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { ThemeToggle } from './components/ThemeToggle'
 import { ConnectGate } from './components/ConnectGate'
 import { NetworkBanner, useIsOnSepolia } from './components/NetworkBanner'
 import { useAuth } from './hooks/AuthContext'
@@ -140,8 +141,16 @@ export default function App() {
     <>
       <header className="app-header">
         <div className="container header-row">
-          <strong className="app-title">Job Tracker Web3</strong>
+          <span className="brand">
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="7" width="18" height="13" rx="3" />
+              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              <path d="M9 13.5l2 2 4-4" />
+            </svg>
+            Job Tracker Web3
+          </span>
           <div className="header-actions">
+            <ThemeToggle />
             {authenticated && <HeaderBell onClick={() => setShowNotifications((v) => !v)} />}
             <ConnectButton showBalance={false} />
             {authenticated && (
