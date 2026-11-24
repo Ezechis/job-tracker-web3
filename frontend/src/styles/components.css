@@ -36,3 +36,20 @@
 .tabs { display: inline-flex; gap: var(--space-1); padding: var(--space-1); margin-bottom: var(--space-4); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
 .tabs .btn { border-color: transparent; background: transparent; box-shadow: none; }
 .tabs .btn-primary { background: var(--primary); color: var(--primary-contrast); box-shadow: var(--shadow-sm); }
+
+/* Landing */
+.landing { padding-block: var(--space-6); }
+.hero { text-align: center; max-width: 720px; margin: 0 auto; padding: var(--space-6) var(--space-4);
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%); border-radius: var(--radius-lg); }
+.hero h1 { font-size: clamp(28px, 6vw, var(--fs-3xl)); margin-bottom: var(--space-3); }
+.hero-sub { font-size: var(--fs-lg); color: var(--text-muted); max-width: 560px; margin: 0 auto var(--space-5); }
+.hero-cta { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.hero-cta .alert { max-width: 560px; text-align: left; }
+.how { margin-top: var(--space-6); }
+.how-title { text-align: center; font-size: var(--fs-lg); color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: var(--space-4); }
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+.how-step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-5); box-shadow: var(--shadow-sm); }
+.how-step h3 { margin-top: var(--space-3); } .how-step p { margin: 0; }
+.how-num { color: var(--primary); }
+.how-icon { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: var(--radius); background: color-mix(in srgb, var(--primary) 12%, var(--surface)); color: var(--primary); }
+.signin-card { max-width: 480px; margin: var(--space-6) auto; text-align: center; }

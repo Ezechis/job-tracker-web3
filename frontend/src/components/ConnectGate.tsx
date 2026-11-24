@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { useAccount } from 'wagmi'
 import { useAuth } from '../hooks/AuthContext'
+import { Landing } from './Landing'
 
 const hasBrowserWallet = () => typeof (window as { ethereum?: unknown }).ethereum !== 'undefined'
 
@@ -10,17 +11,15 @@ export function ConnectGate({ children }: { children: ReactNode }) {
   const { status, busy, error, notice, signIn } = useAuth()
 
   if (status === 'checking' || walletStatus === 'connecting' || walletStatus === 'reconnecting') {
-    return <p className="container">Loading…</p>
+    return <p className="container muted">Loading…</p>
   }
 
   if (!isConnected) {
     return (
-      <section className="container card">
-        <h1>Job Tracker</h1>
-        <p>Track your job applications and anchor tamper-proof portfolio proofs on Sepolia. Connect a wallet to begin.</p>
+      <Landing>
         <ConnectButton />
         {!hasBrowserWallet() && (
-          <p className="alert alert-warn">
+          <p className="alert alert-info">
             No browser wallet detected — install MetaMask (
             <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">
               https://metamask.io/download/
@@ -33,13 +32,14 @@ export function ConnectGate({ children }: { children: ReactNode }) {
             {notice}
           </p>
         )}
-      </section>
+      </Landing>
     )
   }
 
   if (status === 'anonymous') {
     return (
-      <section className="container card">
+      <section className="container">
+        <div className="card signin-card">
         <h1>Sign in</h1>
         <p>Sign a message with your wallet to prove you own this address. No transaction, no gas.</p>
         <button className="btn btn-primary" disabled={busy} onClick={() => void signIn()}>
@@ -52,6 +52,7 @@ export function ConnectGate({ children }: { children: ReactNode }) {
         )}
         <div style={{ marginTop: '1rem' }}>
           <ConnectButton />
+        </div>
         </div>
       </section>
     )
