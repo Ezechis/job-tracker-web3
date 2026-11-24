@@ -52,7 +52,7 @@ describe('classifyReminders (pure)', () => {
 })
 
 async function setup() {
-  const t = makeTestApp()
+  const t = await makeTestApp()
   t.setNow(NOW)
   const a = await loginAgent(t.app, Wallet.createRandom())
   const b = await loginAgent(t.app, Wallet.createRandom())

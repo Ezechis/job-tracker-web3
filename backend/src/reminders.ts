@@ -1,5 +1,6 @@
 import { Router } from 'express'
-import type { Db } from './db'
+import { all, get, run, type Db } from './db'
+import { asyncHandler } from './async-handler'
 import { callerAddress } from './auth'
 import { toApplication, type Application, type ApplicationRow } from './applications'
 import { parseId } from './validation'
@@ -33,39 +34,39 @@ interface Deps {
 export function remindersRouter({ db, now }: Deps): Router {
   const router = Router()
 
-  router.get('/reminders', (_req, res) => {
+  router.get('/reminders', asyncHandler(async (_req, res) => {
     const t = now()
-    const rows = db
-      .prepare(
-        `SELECT * FROM applications
-         WHERE user_address = ?
-           AND follow_up_date IS NOT NULL
-           AND follow_up_date <= ?
-           AND reminder_dismissed = 0`,
-      )
-      .all(callerAddress(res), t) as ApplicationRow[]
+    const rows = await all<ApplicationRow>(
+      db,
+      `SELECT * FROM applications
+       WHERE user_address = ?
+         AND follow_up_date IS NOT NULL
+         AND follow_up_date <= ?
+         AND reminder_dismissed = 0`,
+      [callerAddress(res), t],
+    )
     res.json(classifyReminders(rows, t))
-  })
+  }))
 
-  router.post('/applications/:id/reminder/dismiss', (req, res) => {
+  router.post('/applications/:id/reminder/dismiss', asyncHandler(async (req, res) => {
     const id = parseId(req.params.id)
     if (id === null) {
       res.status(400).json({ error: 'Invalid request', details: [{ path: 'id', message: 'Invalid id' }] })
       return
     }
     const address = callerAddress(res)
-    const info = db
-      .prepare('UPDATE applications SET reminder_dismissed = 1, updated_at = ? WHERE id = ? AND user_address = ?')
-      .run(now(), id, address)
+    const info = await run(
+      db,
+      'UPDATE applications SET reminder_dismissed = 1, updated_at = ? WHERE id = ? AND user_address = ?',
+      [now(), id, address],
+    )
     if (info.changes === 0) {
       res.status(404).json({ error: 'Application not found' })
       return
     }
-    const row = db
-      .prepare('SELECT * FROM applications WHERE id = ? AND user_address = ?')
-      .get(id, address) as ApplicationRow
+    const row = (await get<ApplicationRow>(db, 'SELECT * FROM applications WHERE id = ? AND user_address = ?', [id, address]))!
     res.json(toApplication(row))
-  })
+  }))
 
   return router
 }

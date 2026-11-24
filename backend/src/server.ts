@@ -3,10 +3,17 @@ import { loadConfig } from './config'
 import { openDb } from './db'
 import { createApp } from './app'
 
-const config = loadConfig()
-const db = openDb(config.dbPath)
-const app = createApp({ db, config })
+async function main() {
+  const config = loadConfig()
+  const url = config.dbPath === ':memory:' ? ':memory:' : `file:${config.dbPath}`
+  const db = await openDb(url)
+  const app = createApp({ db, config })
+  app.listen(config.port, () => {
+    console.log(`job-tracker backend listening on http://localhost:${config.port}`)
+  })
+}
 
-app.listen(config.port, () => {
-  console.log(`job-tracker backend listening on http://localhost:${config.port}`)
+main().catch((err) => {
+  console.error(err)
+  process.exit(1)
 })

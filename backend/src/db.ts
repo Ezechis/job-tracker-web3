@@ -1,8 +1,8 @@
-import Database from 'better-sqlite3'
+import { createClient, type Client, type InValue } from '@libsql/client'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 
-export type Db = Database.Database
+export type Db = Client
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -29,11 +29,33 @@ CREATE TABLE IF NOT EXISTS applications (
 );
 `
 
-export function openDb(path: string): Db {
-  if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
-  const db = new Database(path)
-  db.pragma('journal_mode = WAL')
-  db.pragma('foreign_keys = ON')
-  db.exec(SCHEMA)
+/**
+ * url: ':memory:' (tests), 'file:./data/tracker.db' (local dev) or 'libsql://…' (Turso).
+ * NOTE: never use db.transaction() with ':memory:' — libSQL reopens the connection and the
+ * in-memory data is lost. The app does not use transactions.
+ */
+export async function openDb(url: string, authToken?: string): Promise<Db> {
+  if (url.startsWith('file:')) mkdirSync(dirname(url.slice('file:'.length)), { recursive: true })
+  const db = createClient({ url, authToken })
+  await db.execute('PRAGMA foreign_keys = ON')
+  await db.executeMultiple(SCHEMA)
   return db
+}
+
+export async function all<T>(db: Db, sql: string, args: InValue[] = []): Promise<T[]> {
+  const rs = await db.execute({ sql, args })
+  return rs.rows.map((row) => Object.fromEntries(rs.columns.map((c, i) => [c, row[i]])) as T)
+}
+
+export async function get<T>(db: Db, sql: string, args: InValue[] = []): Promise<T | undefined> {
+  return (await all<T>(db, sql, args))[0]
+}
+
+export async function run(
+  db: Db,
+  sql: string,
+  args: InValue[] = [],
+): Promise<{ changes: number; lastInsertRowid: number }> {
+  const rs = await db.execute({ sql, args })
+  return { changes: rs.rowsAffected, lastInsertRowid: Number(rs.lastInsertRowid ?? 0) }
 }

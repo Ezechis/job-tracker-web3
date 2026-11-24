@@ -7,7 +7,7 @@ const sample = { company: 'Acme', role: 'Engineer' }
 const HASH = '0x' + 'cd'.repeat(32)
 
 async function setup() {
-  const t = makeTestApp()
+  const t = await makeTestApp()
   const alice = Wallet.createRandom()
   const bob = Wallet.createRandom()
   return {
@@ -21,7 +21,7 @@ async function setup() {
 
 describe('authentication', () => {
   it('rejects every applications route without a session', async () => {
-    const { app } = makeTestApp()
+    const { app } = await makeTestApp()
     expect((await request(app).get('/api/applications')).status).toBe(401)
     expect((await request(app).post('/api/applications').send(sample)).status).toBe(401)
     expect((await request(app).patch('/api/applications/1').send({ notes: 'x' })).status).toBe(401)

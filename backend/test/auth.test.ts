@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser'
 import { Wallet } from 'ethers'
 import { makeTestApp, signSiwe } from './helpers'
 import { requireAuth, callerAddress } from '../src/auth'
+import { get, run } from '../src/db'
 
 async function freshNonce(app: Express) {
   const res = await request(app).get('/nonce')
@@ -13,7 +14,7 @@ async function freshNonce(app: Express) {
 
 describe('GET /nonce', () => {
   it('returns a fresh alphanumeric nonce each call', async () => {
-    const { app } = makeTestApp()
+    const { app } = await makeTestApp()
     const a = await freshNonce(app)
     const b = await freshNonce(app)
     expect(a).toMatch(/^[a-zA-Z0-9]{8,}$/)
@@ -23,7 +24,7 @@ describe('GET /nonce', () => {
 
 describe('POST /login', () => {
   it('logs in with a valid SIWE signature, sets an httpOnly cookie, creates the user', async () => {
-    const { app, db } = makeTestApp()
+    const { app, db } = await makeTestApp()
     const wallet = Wallet.createRandom()
     const nonce = await freshNonce(app)
     const { message, signature } = await signSiwe(wallet, nonce)
@@ -35,23 +36,23 @@ describe('POST /login', () => {
     const cookie = (res.headers['set-cookie'] as unknown as string[]).join(';')
     expect(cookie).toMatch(/session=/)
     expect(cookie).toMatch(/HttpOnly/i)
-    const user = db.prepare('SELECT address FROM users WHERE address = ?').get(wallet.address.toLowerCase())
+    const user = await get(db, 'SELECT address FROM users WHERE address = ?', [wallet.address.toLowerCase()])
     expect(user).toBeTruthy()
   })
 
   it('logging in twice does not duplicate the user', async () => {
-    const { app, db } = makeTestApp()
+    const { app, db } = await makeTestApp()
     const wallet = Wallet.createRandom()
     for (let i = 0; i < 2; i++) {
       const nonce = await freshNonce(app)
       const { message, signature } = await signSiwe(wallet, nonce)
       expect((await request(app).post('/login').send({ message, signature })).status).toBe(200)
     }
-    expect((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n).toBe(1)
+    expect(((await get<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM users'))!).n).toBe(1)
   })
 
   it('rejects a signature made by a different wallet', async () => {
-    const { app } = makeTestApp()
+    const { app } = await makeTestApp()
     const claimed = Wallet.createRandom()
     const attacker = Wallet.createRandom()
     const nonce = await freshNonce(app)
@@ -63,14 +64,14 @@ describe('POST /login', () => {
   })
 
   it('rejects a nonce the server never issued', async () => {
-    const { app } = makeTestApp()
+    const { app } = await makeTestApp()
     const wallet = Wallet.createRandom()
     const { message, signature } = await signSiwe(wallet, 'neverissued12345')
     expect((await request(app).post('/login').send({ message, signature })).status).toBe(401)
   })
 
   it('rejects replay of an already-used nonce', async () => {
-    const { app } = makeTestApp()
+    const { app } = await makeTestApp()
     const wallet = Wallet.createRandom()
     const nonce = await freshNonce(app)
     const { message, signature } = await signSiwe(wallet, nonce)
@@ -79,7 +80,7 @@ describe('POST /login', () => {
   })
 
   it('rejects an expired nonce', async () => {
-    const { app, setNow } = makeTestApp()
+    const { app, setNow } = await makeTestApp()
     const wallet = Wallet.createRandom()
     const nonce = await freshNonce(app)
     setNow(Date.now() + 10 * 60 * 1000)
@@ -88,7 +89,7 @@ describe('POST /login', () => {
   })
 
   it('rejects a message for the wrong domain', async () => {
-    const { app } = makeTestApp()
+    const { app } = await makeTestApp()
     const wallet = Wallet.createRandom()
     const nonce = await freshNonce(app)
     const { message, signature } = await signSiwe(wallet, nonce, { domain: 'evil.example.com' })
@@ -97,11 +98,11 @@ describe('POST /login', () => {
 
   it('returns a 500 JSON response (not a hang) when the db write throws', async () => {
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { app, db } = makeTestApp()
+    const { app, db } = await makeTestApp()
     const wallet = Wallet.createRandom()
     const nonce = await freshNonce(app)
     const { message, signature } = await signSiwe(wallet, nonce)
-    db.exec('DROP TABLE users')
+    await db.execute('DROP TABLE users')
 
     const res = await request(app).post('/login').send({ message, signature })
 
@@ -111,7 +112,7 @@ describe('POST /login', () => {
   })
 
   it('rejects an unparseable SIWE message with 401 and a malformed body with 400', async () => {
-    const { app } = makeTestApp()
+    const { app } = await makeTestApp()
     expect((await request(app).post('/login').send({ message: 'garbage', signature: '0xabcdef' })).status).toBe(401)
     expect((await request(app).post('/login').send({ message: 'x' })).status).toBe(400)
     expect((await request(app).post('/login').send({})).status).toBe(400)
@@ -120,7 +121,7 @@ describe('POST /login', () => {
 
 describe('POST /logout', () => {
   it('clears the session cookie', async () => {
-    const { app } = makeTestApp()
+    const { app } = await makeTestApp()
     const res = await request(app).post('/logout')
     expect(res.status).toBe(204)
     expect((res.headers['set-cookie'] as unknown as string[]).join(';')).toMatch(/session=;/)
@@ -129,7 +130,7 @@ describe('POST /logout', () => {
 
 describe('requireAuth', () => {
   async function setup() {
-    const t = makeTestApp()
+    const t = await makeTestApp()
     const mini = express()
     mini.use(cookieParser())
     mini.get('/whoami', requireAuth(t.db, t.config), (_req, res) => {
@@ -162,14 +163,14 @@ describe('requireAuth', () => {
 
   it('401 if the user row no longer exists', async () => {
     const { mini, db, cookie } = await setup()
-    db.prepare('DELETE FROM users').run()
+    await run(db, 'DELETE FROM users')
     expect((await request(mini).get('/whoami').set('Cookie', cookie)).status).toBe(401)
   })
 })
 
 describe('/api guard on the real app', () => {
   it('returns 401 for unauthenticated /api requests', async () => {
-    const { app } = makeTestApp()
+    const { app } = await makeTestApp()
     expect((await request(app).get('/api/applications')).status).toBe(401)
   })
 })

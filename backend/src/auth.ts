@@ -1,7 +1,8 @@
 import { Router, type RequestHandler, type Response, type CookieOptions } from 'express'
 import { SiweMessage } from 'siwe'
 import type { Config } from './config'
-import type { Db } from './db'
+import { get, run, type Db } from './db'
+import { asyncHandler } from './async-handler'
 import type { NonceStore } from './nonces'
 import { SESSION_COOKIE, signSession, verifySession } from './session'
 import { loginSchema, validateBody } from './validation'
@@ -15,17 +16,17 @@ export function callerAddress(res: Response): string {
 }
 
 export function requireAuth(db: Db, config: Config): RequestHandler {
-  return (req, res, next) => {
+  return asyncHandler(async (req, res, next) => {
     const token = req.cookies?.[SESSION_COOKIE]
     const address = typeof token === 'string' ? verifySession(token, config) : null
-    const exists = address ? db.prepare('SELECT 1 FROM users WHERE address = ?').get(address) : undefined
+    const exists = address ? await get(db, 'SELECT 1 AS ok FROM users WHERE address = ?', [address]) : undefined
     if (!address || !exists) {
       res.status(401).json({ error: 'Not authenticated' })
       return
     }
     res.locals.address = address
     next()
-  }
+  })
 }
 
 interface AuthDeps {
@@ -74,7 +75,7 @@ export function authRouter({ db, config, nonces, now }: AuthDeps): Router {
       }
 
       const address = siwe.address.toLowerCase()
-      db.prepare('INSERT OR IGNORE INTO users (address, created_at) VALUES (?, ?)').run(address, now())
+      await run(db, 'INSERT OR IGNORE INTO users (address, created_at) VALUES (?, ?)', [address, now()])
       res
         .cookie(SESSION_COOKIE, signSession(address, config), {
           ...cookieOptions(config),
