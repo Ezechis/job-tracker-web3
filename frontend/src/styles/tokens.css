@@ -25,9 +25,3 @@
   --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
-
-/* TEMPORARY legacy aliases for not-yet-migrated rules — removed in Task 7 */
-:root {
-  --muted: var(--text-muted); --primary-text: var(--primary-contrast); --danger: var(--c-error);
-  --warn-bg: #fff4e0; --warn-text: #8a5300; --error-bg: #ffe8e8; --error-text: #a51d1d; --ok-bg: #e6f6ea; --ok-text: #1e6b34;
-}

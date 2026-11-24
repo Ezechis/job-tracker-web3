@@ -73,3 +73,7 @@ Sign-in follows the SIWE (EIP-4361) flow but uses viem's built-in `viem/siwe` he
 ```bash
 npm test
 ```
+
+## Theming
+
+The UI uses plain CSS custom properties (`src/styles/tokens.css`) with a light default and a dark theme set via `data-theme` on `<html>`. The header toggle persists the choice in `localStorage` (`jt.theme`); first load follows `prefers-color-scheme`. The RainbowKit modal keeps its default theme.

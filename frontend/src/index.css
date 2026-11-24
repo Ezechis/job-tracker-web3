@@ -1,5 +1,3 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/components.css';
-
-.section-head h2 { margin: 0; }

@@ -6,7 +6,9 @@
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); }
+:root[data-theme='dark'] .btn-primary, :root[data-theme='dark'] .tabs .btn-primary { background: color-mix(in srgb, var(--primary) 88%, black); border-color: color-mix(in srgb, var(--primary) 88%, black); }
 .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+:root[data-theme='dark'] .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 75%, black); border-color: color-mix(in srgb, var(--primary) 75%, black); }
 .btn-danger { background: var(--c-error); border-color: var(--c-error); color: #fff; }
 .btn-danger:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
 .btn-icon { padding: 0; width: 38px; }
@@ -56,7 +58,7 @@
 
 /* ---- Dashboard: badges, pills, table, skeleton, empty state ---- */
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 600;
-  color: var(--s); background: color-mix(in srgb, var(--s) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--s) 30%, transparent); }
+  color: color-mix(in srgb, var(--s) 72%, black); background: color-mix(in srgb, var(--s) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--s) 30%, transparent); }
 .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--s); }
 .badge-Saved { --s: var(--c-saved); } .badge-Applied { --s: var(--c-applied); } .badge-Interviewing { --s: var(--c-interviewing); }
 .badge-Offer { --s: var(--c-offer); } .badge-Rejected { --s: var(--c-rejected); }
@@ -64,9 +66,11 @@
 td select.badge { appearance: auto; font: inherit; font-size: var(--fs-xs); cursor: pointer; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 
 .pill { display: inline-block; margin-left: var(--space-2); padding: 1px 8px; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 700; }
-.pill-due { color: var(--c-warning); background: color-mix(in srgb, var(--c-warning) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c-warning) 35%, transparent); }
-.pill-overdue { color: var(--c-error); background: color-mix(in srgb, var(--c-error) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c-error) 35%, transparent); }
-.flag-due { color: var(--c-warning); font-weight: 600; } .flag-overdue { color: var(--c-error); font-weight: 600; }
+.pill-due { color: color-mix(in srgb, var(--c-warning) 65%, black); background: color-mix(in srgb, var(--c-warning) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c-warning) 35%, transparent); }
+.pill-overdue { color: color-mix(in srgb, var(--c-error) 85%, black); background: color-mix(in srgb, var(--c-error) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c-error) 35%, transparent); }
+.flag-due { color: color-mix(in srgb, var(--c-warning) 65%, black); font-weight: 600; } .flag-overdue { color: color-mix(in srgb, var(--c-error) 85%, black); font-weight: 600; }
+:root[data-theme='dark'] .pill-due, :root[data-theme='dark'] .flag-due { color: color-mix(in srgb, var(--c-warning) 70%, white); }
+:root[data-theme='dark'] .pill-overdue, :root[data-theme='dark'] .flag-overdue, :root[data-theme='dark'] .field-error { color: color-mix(in srgb, var(--c-error) 60%, white); }
 
 .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
