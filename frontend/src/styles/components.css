@@ -99,7 +99,7 @@ tbody tr:last-child td { border-bottom: 0; } tbody tr:hover { background: var(--
   background: var(--surface); color: var(--text); transition: border-color .15s, box-shadow .15s; }
 .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--text-muted); }
 .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { border-color: var(--primary); }
-.field input[aria-invalid='true'] { border-color: var(--c-error); }
+.field input[aria-invalid='true'], .field textarea[aria-invalid='true'] { border-color: var(--c-error); }
 .field textarea { min-height: 112px; resize: vertical; }
 .field-error { color: var(--c-error); font-size: var(--fs-sm); font-weight: 500; }
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 var(--space-4); }

@@ -14,4 +14,4 @@ a:hover { color: var(--primary-hover); }
 .muted { color: var(--text-muted); }
 .mono { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: var(--fs-sm); word-break: break-all; }
 .container { max-width: 1040px; margin: 0 auto; padding: var(--space-4); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } .skeleton { animation: none; } }
