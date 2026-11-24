@@ -13,6 +13,9 @@ const STEP_LABELS: Record<Exclude<AnchorStep, 'done'>, string> = {
   saving: 'Saving proof to your application…',
 }
 
+const STEP_ORDER = ['hashing', 'uploading', 'signing', 'confirming', 'saving'] as const
+const STEP_SHORT = { hashing: 'Hash', uploading: 'Upload', signing: 'Sign', confirming: 'Confirm', saving: 'Save' } as const
+
 interface Props {
   application: Application
   services: ProofServices
@@ -98,6 +101,7 @@ export function ProofPanel({ application, services, canTransact, onAnchored, onB
         <span>Portfolio file</span>
         <input
           type="file"
+          className="file-input"
           aria-label="Portfolio file"
           ref={fileInput}
           disabled={running}
@@ -117,9 +121,22 @@ export function ProofPanel({ application, services, canTransact, onAnchored, onB
       {!canTransact && <p className="muted">Switch to Sepolia to anchor a proof.</p>}
 
       {running && step && (
-        <p className="alert" role="status">
-          {STEP_LABELS[step as Exclude<AnchorStep, 'done'>]}
-        </p>
+        <>
+          <ol className="stepper" aria-hidden="true">
+            {STEP_ORDER.map((s, i) => {
+              const cur = STEP_ORDER.indexOf(step as (typeof STEP_ORDER)[number])
+              return (
+                <li key={s} className={i < cur ? 'is-done' : i === cur ? 'is-active' : ''}>
+                  <span className="stepper-dot">{i < cur ? '✓' : i + 1}</span>
+                  <span className="stepper-label">{STEP_SHORT[s]}</span>
+                </li>
+              )
+            })}
+          </ol>
+          <p className="alert" role="status">
+            {STEP_LABELS[step as Exclude<AnchorStep, 'done'>]}
+          </p>
+        </>
       )}
       {error && (
         <p className="alert alert-error" role="alert">
@@ -127,7 +144,7 @@ export function ProofPanel({ application, services, canTransact, onAnchored, onB
         </p>
       )}
       {result && (
-        <div className="alert alert-ok">
+        <div className="alert alert-ok proof-success">
           <strong>Proof anchored</strong>
           <ProofDetails hash={result.hash} cid={result.cid} txHash={result.txHash} />
         </div>

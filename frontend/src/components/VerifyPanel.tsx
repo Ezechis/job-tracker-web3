@@ -14,15 +14,15 @@ function ResultCard({ result }: { result: VerifyResult }) {
   switch (result.status) {
     case 'verified':
       return (
-        <div className="alert alert-ok" role="status">
-          <p>✅ Verified — this exact file was anchored on {formatTimestamp(result.timestamp)}</p>
+        <div className="alert alert-ok verify-result" role="status">
+          <p className="verify-headline">✅ Verified — this exact file was anchored on {formatTimestamp(result.timestamp)}</p>
           <p className="mono">{result.hash}</p>
         </div>
       )
     case 'tampered':
       return (
-        <div className="alert alert-error" role="status">
-          <p>❌ Tampered — this file's hash does not match the anchored proof</p>
+        <div className="alert alert-error verify-result" role="status">
+          <p className="verify-headline">❌ Tampered — this file's hash does not match the anchored proof</p>
           <dl>
             <dt>Expected</dt>
             <dd className="mono">{result.expected}</dd>
@@ -33,8 +33,8 @@ function ResultCard({ result }: { result: VerifyResult }) {
       )
     case 'not-found':
       return (
-        <div className="alert alert-warn" role="status">
-          <p>❌ Not found — no proof for this file hash exists for that wallet</p>
+        <div className="alert alert-warn verify-result" role="status">
+          <p className="verify-headline">❌ Not found — no proof for this file hash exists for that wallet</p>
           <p className="mono">{result.hash}</p>
         </div>
       )
@@ -105,7 +105,7 @@ export function VerifyPanel({ services, defaultAddress, applications }: Props) {
         )}
         <div className="field">
           <span>File to verify</span>
-          <input type="file" aria-label="File to verify" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <input type="file" className="file-input" aria-label="File to verify" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </div>
         <div className="form-actions">
           <button type="submit" className="btn btn-primary" disabled={!file || running}>
