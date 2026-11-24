@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { formatDate } from '../lib/dates'
 import { reminderFlag } from '../lib/reminders'
 import { STATUSES, type Application, type Status } from '../lib/types'
+import { ListSkeleton } from './Skeleton'
 import { StatusBadge } from './StatusBadge'
 
 interface Props {
@@ -39,7 +40,7 @@ export function Dashboard({ onAdd, onEdit, onProof }: Props) {
     },
   })
 
-  if (query.isPending) return <p>Loading applications…</p>
+  if (query.isPending) return <ListSkeleton label="Loading applications…" />
   if (query.isError) {
     return (
       <div className="alert alert-error" role="alert">
@@ -68,7 +69,14 @@ export function Dashboard({ onAdd, onEdit, onProof }: Props) {
         </div>
       )}
       {apps.length === 0 ? (
-        <p className="muted">No applications yet — add your first one.</p>
+        <div className="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="muted">
+            <rect x="3" y="7" width="18" height="13" rx="2" />
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            <path d="M3 13h18" />
+          </svg>
+          <p className="muted">No applications yet — add your first one.</p>
+        </div>
       ) : (
         <div className="table-wrap">
           <table>
@@ -121,11 +129,11 @@ function Row({ app, confirming, deleting, onStatus, onEdit, onProof, onAskDelete
   const flag = reminderFlag(app, Date.now())
   return (
     <tr>
-      <td>
+      <td data-label="Company / Role">
         <strong>{app.company}</strong>
         <div className="muted">{app.role}</div>
       </td>
-      <td>
+      <td data-label="Status">
         <StatusBadge status={app.status} />{' '}
         <select
           className={`badge badge-${app.status}`}
@@ -140,13 +148,15 @@ function Row({ app, confirming, deleting, onStatus, onEdit, onProof, onAskDelete
           ))}
         </select>
       </td>
-      <td>{formatDate(app.applied_date)}</td>
-      <td>
-        {formatDate(app.follow_up_date)}
-        {flag === 'overdue' && <span className="flag-overdue"> Overdue</span>}
-        {flag === 'due' && <span className="flag-due"> Due today</span>}
+      <td data-label="Applied">{formatDate(app.applied_date)}</td>
+      <td data-label="Follow-up">
+        <span>
+          {formatDate(app.follow_up_date)}
+          {flag === 'overdue' && <span className="pill pill-overdue">Overdue</span>}
+          {flag === 'due' && <span className="pill pill-due">Due today</span>}
+        </span>
       </td>
-      <td>
+      <td data-label="Proof">
         {app.tx_hash ? (
           <a href={`${ETHERSCAN_TX}${app.tx_hash}`} target="_blank" rel="noreferrer">
             Anchored
@@ -155,7 +165,7 @@ function Row({ app, confirming, deleting, onStatus, onEdit, onProof, onAskDelete
           '—'
         )}
       </td>
-      <td>
+      <td data-label="Actions">
         <div className="row-actions">
           <button className="btn" onClick={onEdit}>
             Edit
