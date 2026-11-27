@@ -2,18 +2,19 @@ import { describe, it, expect, vi } from 'vitest'
 import { uploadToIpfs } from '../src/lib/ipfs'
 
 const file = new File(['hello'], 'cv.pdf', { type: 'application/pdf' })
-const ok = (cid: string) => new Response(JSON.stringify({ IpfsHash: cid }), { status: 200 })
+const ok = (cid: string) => new Response(JSON.stringify({ data: { cid } }), { status: 200 })
 
 describe('uploadToIpfs', () => {
   it('POSTs multipart to Pinata with the bearer JWT and returns the CID', async () => {
     const fetchFn = vi.fn().mockResolvedValue(ok('QmCid'))
     await expect(uploadToIpfs(file, { jwt: 'JWT', fetchFn })).resolves.toBe('QmCid')
     const [url, init] = fetchFn.mock.calls[0]
-    expect(url).toBe('https://api.pinata.cloud/pinning/pinFileToIPFS')
+    expect(url).toBe('https://uploads.pinata.cloud/v3/files')
     expect(init.method).toBe('POST')
     expect(init.headers.Authorization).toBe('Bearer JWT')
     expect(init.body).toBeInstanceOf(FormData)
     expect((init.body as FormData).get('file')).toBeTruthy()
+    expect((init.body as FormData).get('network')).toBe('public')
   })
   it('retries a failed upload then succeeds', async () => {
     const fetchFn = vi
